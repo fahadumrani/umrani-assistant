@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Umrani Assistant</string>
+    <string name="accessibility_label">Umrani Assistant unlock and screen help</string>
+    <string name="accessibility_description">Lets Umrani Assistant type your PIN after your voice is recognised, and read the screen when you ask what is on it.</string>
+    <string name="notification_listener_label">Umrani Assistant notifications</string>
+    <string name="device_admin_label">Umrani Assistant anti-theft</string>
+    <string name="device_admin_description">Detects wrong PIN attempts so Umrani Assistant can alert your emergency contact.</string>
+</resources>
