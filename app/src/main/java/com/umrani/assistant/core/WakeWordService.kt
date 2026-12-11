@@ -80,7 +80,7 @@ class WakeWordService : Service() {
     private fun startForegroundWithNotification() {
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
+            manager?.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
                     "Wake word",
