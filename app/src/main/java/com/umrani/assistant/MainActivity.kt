@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import com.umrani.assistant.calls.CallMonitor
 import com.umrani.assistant.core.Prefs
+import com.umrani.assistant.core.WakeWordService
 import com.umrani.assistant.ui.AssistantNavHost
 import com.umrani.assistant.ui.theme.Palette
 import com.umrani.assistant.ui.theme.UmraniTheme
@@ -20,12 +21,15 @@ import com.umrani.assistant.ui.theme.UmraniTheme
 class MainActivity : ComponentActivity() {
 
     private val permissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            WakeWordService.startIfEnabled(this)
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Prefs.init(this)
         requestCorePermissions()
+        WakeWordService.startIfEnabled(this)
         CallMonitor.startMonitoring(this)
         setContent {
             UmraniTheme {

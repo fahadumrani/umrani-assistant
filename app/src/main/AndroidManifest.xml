@@ -81,6 +81,11 @@
         
 
         <service
+            android:name=".core.WakeWordService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <service
             android:name=".notify.AssistantNotificationListener"
             android:exported="false"
             android:label="@string/notification_listener_label"

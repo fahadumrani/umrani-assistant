@@ -1,5 +1,9 @@
 package com.umrani.assistant.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -22,10 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import com.umrani.assistant.core.Prefs
+import com.umrani.assistant.core.WakeWordService
 import com.umrani.assistant.ui.Routes
 import com.umrani.assistant.ui.components.GlassCard
 import com.umrani.assistant.ui.components.ScreenTitle
@@ -36,7 +43,17 @@ import com.umrani.assistant.ui.theme.Palette
 
 @Composable
 fun SettingsScreen(nav: NavController) {
+    val context = LocalContext.current
     var wake by remember { mutableStateOf(Prefs.wakeWordEnabled) }
+    val wakePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) WakeWordService.startIfEnabled(context)
+        else {
+            wake = false
+            Prefs.wakeWordEnabled = false
+        }
+    }
     var lock by remember { mutableStateOf(Prefs.lockScreenEnabled) }
     var battery by remember { mutableStateOf(Prefs.batterySaverEnabled) }
     var voice by remember { mutableStateOf(Prefs.voiceName) }
@@ -53,7 +70,19 @@ fun SettingsScreen(nav: NavController) {
                     "Wake word",
                     "Say 'Hey Umrani' to open the assistant",
                     wake
-                ) { wake = it; Prefs.wakeWordEnabled = it }
+                ) {
+                    wake = it
+                    Prefs.wakeWordEnabled = it
+                    if (it) {
+                        if (ContextCompat.checkSelfPermission(
+                                context, Manifest.permission.RECORD_AUDIO
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) WakeWordService.startIfEnabled(context)
+                        else wakePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    } else {
+                        WakeWordService.stop(context)
+                    }
+                }
                 SettingToggleRow(
                     "Lock screen assistant",
                     "Use the assistant without unlocking",
