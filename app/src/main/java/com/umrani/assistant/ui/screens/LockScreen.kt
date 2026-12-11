@@ -1,5 +1,9 @@
 package com.umrani.assistant.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -31,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.umrani.assistant.core.AssistantBus
+import androidx.core.content.ContextCompat
 import com.umrani.assistant.core.AssistantPhase
 import com.umrani.assistant.core.AssistantSession
 import com.umrani.assistant.ui.components.GlassCard
@@ -44,6 +49,15 @@ import java.util.Locale
 fun LockScreen(nav: NavController) {
     val context = LocalContext.current
     val state by AssistantBus.state.collectAsState()
+    val micPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) AssistantSession.startListening(context)
+        else AssistantBus.setPhase(
+            AssistantPhase.ERROR,
+            "Microphone permission denied. Allow it in Settings to talk."
+        )
+    }
     val time = remember { SimpleDateFormat("h:mm", Locale.US).format(Date()) }
     val date = remember { SimpleDateFormat("EEEE, d MMMM", Locale.US).format(Date()) }
     Column(
@@ -76,8 +90,15 @@ fun LockScreen(nav: NavController) {
                 .clip(CircleShape)
                 .background(Brush.linearGradient(listOf(Palette.Teal, Palette.Green, Palette.Orange)))
                 .clickable {
-                    if (state.phase == AssistantPhase.LISTENING) AssistantSession.stopListening()
-                    else AssistantSession.startListening(context)
+                    when {
+                        state.phase == AssistantPhase.LISTENING ->
+                            AssistantSession.stopListening()
+                        ContextCompat.checkSelfPermission(
+                            context, Manifest.permission.RECORD_AUDIO
+                        ) == PackageManager.PERMISSION_GRANTED ->
+                            AssistantSession.startListening(context)
+                        else -> micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
                 },
             contentAlignment = Alignment.Center
         ) {

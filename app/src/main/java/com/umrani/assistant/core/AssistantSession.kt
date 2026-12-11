@@ -1,12 +1,15 @@
 package com.umrani.assistant.core
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import androidx.core.content.ContextCompat
 import com.umrani.assistant.commands.CommandExecutor
 import com.umrani.assistant.commands.LocalCommandParser
 import kotlinx.coroutines.CoroutineScope
@@ -69,6 +72,15 @@ object AssistantSession {
     }
 
     fun startListening(context: Context) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            AssistantBus.setPhase(
+                AssistantPhase.ERROR,
+                "Microphone permission is needed. Tap the mic and allow it."
+            )
+            return
+        }
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             AssistantBus.setPhase(AssistantPhase.ERROR, "Speech recognition is not available on this phone")
             return
@@ -91,13 +103,30 @@ object AssistantSession {
             }
             override fun onError(error: Int) {
                 AssistantBus.setAmplitude(0f)
-                AssistantBus.setPhase(
-                    AssistantPhase.IDLE,
-                    if (error == SpeechRecognizer.ERROR_NO_MATCH ||
-                        error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
-                    ) "I did not catch that. Tap the mic and try again."
-                    else "Listening stopped. Tap the mic to try again."
-                )
+                // Destroy so the next tap never hits ERROR_RECOGNIZER_BUSY.
+                try { recognizer?.destroy() } catch (_: Exception) {}
+                recognizer = null
+                val message = when (error) {
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
+                        "Microphone permission is needed. Tap the mic and allow it."
+                    SpeechRecognizer.ERROR_NO_MATCH,
+                    SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                        "I did not catch that. Tap the mic and speak clearly."
+                    SpeechRecognizer.ERROR_NETWORK,
+                    SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+                        "Voice needs internet on this phone. Check the connection and try again."
+                    SpeechRecognizer.ERROR_AUDIO ->
+                        "Microphone problem. Check that no other app is using the mic."
+                    SpeechRecognizer.ERROR_RECOGNIZER_BUSY ->
+                        "Still busy from the last try. Tap the mic again."
+                    SpeechRecognizer.ERROR_SERVER ->
+                        "Speech service error. Try again in a moment."
+                    12, 13 -> // ERROR_LANGUAGE_NOT_SUPPORTED / ERROR_LANGUAGE_UNAVAILABLE
+                        "This language is not available for voice on this phone. " +
+                            "Change the language in Settings."
+                    else -> "Listening stopped (error $error). Tap the mic to try again."
+                }
+                AssistantBus.setPhase(AssistantPhase.IDLE, message)
             }
             override fun onResults(results: Bundle?) {
                 val texts = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
@@ -115,12 +144,21 @@ object AssistantSession {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(
-                RecognizerIntent.EXTRA_LANGUAGE,
-                when (Prefs.language) {
-                    "ur" -> "ur-PK"; "sd" -> "sd"; "ps" -> "ps"; "pa" -> "pa"; else -> "en-US"
-                }
-            )
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            // Give the speaker time to finish instead of cutting off early.
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1000L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1000L)
+            // "auto" = let the phone use its own speech language instead of
+            // forcing English, which rejected Urdu speech as no-match.
+            when (Prefs.language) {
+                "ur" -> putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ur-PK")
+                "sd" -> putExtra(RecognizerIntent.EXTRA_LANGUAGE, "sd")
+                "ps" -> putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ps")
+                "pa" -> putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pa")
+                "en" -> putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
+                else -> Unit
+            }
         }
         try {
             sr.startListening(intent)
