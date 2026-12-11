@@ -127,11 +127,11 @@ class WakeWordService : Service() {
         // Pause while the assistant itself is listening/thinking/speaking,
         // and while battery saver says the battery is low.
         if (AssistantBus.state.value.phase != AssistantPhase.IDLE || batteryTooLow()) {
-            handler.postDelayed({ listenCycle() }, 1000)
+            handler.postDelayed({ listenCycle() }, 1000L)
             return
         }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            handler.postDelayed({ listenCycle() }, 5000)
+            handler.postDelayed({ listenCycle() }, 5000L)
             return
         }
         destroyRecognizer()
@@ -162,7 +162,7 @@ class WakeWordService : Service() {
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     .orEmpty()
                 if (texts.any { isWakePhrase(it) }) onWakeWord()
-                else handler.postDelayed({ listenCycle() }, 200)
+                else handler.postDelayed({ listenCycle() }, 200L)
             }
 
             override fun onPartialResults(partialResults: Bundle?) {
@@ -194,7 +194,7 @@ class WakeWordService : Service() {
         try {
             sr.startListening(intent)
         } catch (e: Exception) {
-            handler.postDelayed({ listenCycle() }, 1500)
+            handler.postDelayed({ listenCycle() }, 1500L)
         }
     }
 
@@ -212,7 +212,7 @@ class WakeWordService : Service() {
         try {
             val vibrator = getSystemService(Vibrator::class.java)
             vibrator?.vibrate(
-                VibrationEffect.createOneShot(120, VibrationEffect.DEFAULT_AMPLITUDE)
+                VibrationEffect.createOneShot(120L, VibrationEffect.DEFAULT_AMPLITUDE)
             )
         } catch (_: Exception) {
         }
@@ -227,9 +227,9 @@ class WakeWordService : Service() {
         )
         AssistantBus.setPhase(AssistantPhase.IDLE, "Listening…")
         // Give the screen a moment to open, then listen for the command.
-        handler.postDelayed({ AssistantSession.startListening(applicationContext) }, 700)
+        handler.postDelayed({ AssistantSession.startListening(applicationContext) }, 700L)
         // Resume wake listening after the session finishes.
-        handler.postDelayed({ listenCycle() }, 2000)
+        handler.postDelayed({ listenCycle() }, 2000L)
     }
 
     private fun batteryTooLow(): Boolean {
