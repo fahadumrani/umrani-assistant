@@ -105,7 +105,7 @@ fun LockScreen(nav: NavController) {
             Icon(Icons.Filled.Mic, contentDescription = "Talk", tint = Color.White, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.height(12.dp))
-        Text("Say 'Hey Umrani'", color = Palette.TextSecondary, fontSize = 14.sp)
+        Text("Say 'Hi'", color = Palette.TextSecondary, fontSize = 14.sp)
         Spacer(Modifier.height(24.dp))
     }
 }

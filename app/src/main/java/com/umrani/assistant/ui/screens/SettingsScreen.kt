@@ -68,7 +68,7 @@ fun SettingsScreen(nav: NavController) {
             Column {
                 SettingToggleRow(
                     "Wake word",
-                    "Say 'Hey Umrani' to open the assistant",
+                    "Say 'Hi' to open the assistant",
                     wake
                 ) {
                     wake = it

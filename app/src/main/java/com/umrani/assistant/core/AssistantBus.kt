@@ -10,7 +10,7 @@ data class TranscriptLine(val fromUser: Boolean, val text: String)
 
 data class AssistantUiState(
     val phase: AssistantPhase = AssistantPhase.IDLE,
-    val statusText: String = "Say 'Hey Umrani'",
+    val statusText: String = "Say 'Hi'",
     val amplitude: Float = 0f,
     val transcript: List<TranscriptLine> = emptyList(),
     val lastAnswer: String = ""

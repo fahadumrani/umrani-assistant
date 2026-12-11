@@ -63,7 +63,7 @@ fun VoiceRegisterScreen(nav: NavController) {
         SectionSpacer()
         GlassCard(Modifier.fillMaxWidth()) {
             Text(
-                "\u201CHey Umrani, unlock my phone\u201D",
+                "\u201CHi, unlock my phone\u201D",
                 color = Palette.TextPrimary, fontSize = 18.sp,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()

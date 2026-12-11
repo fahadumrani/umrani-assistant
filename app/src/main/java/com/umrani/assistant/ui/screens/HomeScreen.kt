@@ -180,7 +180,7 @@ fun HomeScreen(nav: NavController) {
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            "Say 'Hey Umrani'",
+            "Say 'Hi'",
             color = Palette.TextSecondary,
             fontSize = 14.sp,
             modifier = Modifier.align(Alignment.CenterHorizontally)

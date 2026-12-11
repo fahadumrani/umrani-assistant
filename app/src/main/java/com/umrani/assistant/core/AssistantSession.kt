@@ -58,7 +58,7 @@ object AssistantSession {
             val reply = "I can do phone tasks like calls, alarms, torch, Bluetooth and Wi-Fi. " +
                 "For questions and chat, add your Gemini API key in Settings."
             AssistantBus.addAssistantLine(reply)
-            AssistantBus.setPhase(AssistantPhase.IDLE, "Say 'Hey Umrani'")
+            AssistantBus.setPhase(AssistantPhase.IDLE, "Say 'Hi'")
             speak(context, reply)
             return
         }
@@ -66,7 +66,7 @@ object AssistantSession {
         scope.launch {
             val result = CommandExecutor(context.applicationContext).execute(parsed.first, parsed.second)
             AssistantBus.addAssistantLine(result)
-            AssistantBus.setPhase(AssistantPhase.IDLE, "Say 'Hey Umrani'")
+            AssistantBus.setPhase(AssistantPhase.IDLE, "Say 'Hi'")
             speak(context, result)
         }
     }

@@ -28,7 +28,7 @@ import com.umrani.assistant.MainActivity
 import com.umrani.assistant.R
 
 /**
- * Wake word: listens continuously for "Hey Umrani" and opens the assistant,
+ * Wake word: listens continuously for "Hi" and opens the assistant,
  * ready for the command. Uses the phone's speech recognizer in a loop, so
  * on most phones it needs internet (unless an offline language pack is
  * installed) and it uses some battery. Pauses while a session is active
@@ -85,7 +85,7 @@ class WakeWordService : Service() {
                     CHANNEL_ID,
                     "Wake word",
                     NotificationManager.IMPORTANCE_LOW
-                ).apply { description = "Listening for 'Hey Umrani'" }
+                ).apply { description = "Listening for 'Hi'" }
             )
         }
         val openIntent = PendingIntent.getActivity(
@@ -101,7 +101,7 @@ class WakeWordService : Service() {
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("Umrani is listening")
-            .setContentText("Say 'Hey Umrani' to open the assistant")
+            .setContentText("Say 'Hi' to open the assistant")
             .setContentIntent(openIntent)
             .addAction(0, "Stop", stopIntent)
             .setOngoing(true)
@@ -199,8 +199,11 @@ class WakeWordService : Service() {
     }
 
     private fun isWakePhrase(text: String): Boolean {
-        val clean = text.lowercase().replace(Regex("[^a-z ]"), " ")
-        return WAKE_VARIANTS.any { clean.contains(it) }
+        // Wake word is only "Hi" (Fahad's order). Match it as a whole word
+        // so words like "this" or "high" do not trigger the assistant.
+        val words = text.lowercase().replace(Regex("[^a-z ]"), " ")
+            .split(Regex("\\s+")).filter { it.isNotEmpty() }
+        return words.any { it in WAKE_VARIANTS }
     }
 
     private fun onWakeWord() {
@@ -253,8 +256,7 @@ class WakeWordService : Service() {
         private const val CHANNEL_ID = "wake_word"
         private const val NOTIFICATION_ID = 1001
         private const val ACTION_STOP = "com.umrani.assistant.STOP_WAKE_WORD"
-        private val WAKE_VARIANTS =
-            listOf("umrani", "umraani", "omrani", "amrani", "imrani")
+        private val WAKE_VARIANTS = setOf("hi", "hii")
 
         /** Starts wake listening if enabled and the mic permission is granted. */
         fun startIfEnabled(context: Context) {
