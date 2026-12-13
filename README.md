@@ -34,3 +34,22 @@ Locally: JDK 21, Android SDK 36, `gradle assembleDebug`.
    then allow permission on the app's Shizuku screen. Restarting the phone
    means starting Shizuku again.
 4. Enable notification access to hear and reply to notifications.
+
+---
+
+## Features
+
+- Wake word: "Hi"
+- Voice commands (calls, SMS, alarm/timer, torch)
+- Wi-Fi, Bluetooth, hotspot and mobile data controls via Shizuku
+- SOS setup
+- PIN and voice registration screens
+- Offline voice commands
+
+## How it works
+
+A native Android voice assistant. The wake-word service listens for the word "Hi", then speech recognition turns commands into phone actions such as calls, SMS, alarms, torch and connectivity toggles. Shizuku is used for system-level controls where permitted.
+
+## How to run
+
+Build the APK with Android Studio or the GitHub Actions workflow, install it on the phone, grant the requested permissions, and enable the wake word in Settings.
